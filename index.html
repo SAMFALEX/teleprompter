@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Teleprompter</title>
+  <meta name="description" content="Teleprompter personal para grabar videos y presentar. Los guiones se guardan solo en este dispositivo.">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Teleprompter">
+  <meta name="theme-color" content="#0d0d0d">
+  <meta name="format-detection" content="telephone=no">
+  <link rel="apple-touch-icon" href="icons/icon-180.png">
+  <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="app">
+    <!-- ============ Biblioteca ============ -->
+    <section id="view-library" class="view" hidden>
+      <header class="topbar">
+        <div class="title-row">
+          <h1>Guiones</h1>
+          <div class="head-actions">
+            <button type="button" class="pill-btn" data-action="import" aria-label="Pegar texto como guion nuevo">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="4" width="14" height="17" rx="3"/><path d="M9 4V3h6v1M9 11h6M9 15h4"/></svg>Pegar
+            </button>
+            <a class="icon-btn" href="../" aria-label="Todas las herramientas">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="7" height="7" rx="2"/><rect x="13" y="4" width="7" height="7" rx="2"/><rect x="4" y="13" width="7" height="7" rx="2"/><rect x="13" y="13" width="7" height="7" rx="2"/></svg>
+            </a>
+          </div>
+        </div>
+        <div class="search">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+          <input id="search" type="search" placeholder="Buscar guion o etiqueta" autocomplete="off" aria-label="Buscar guion">
+        </div>
+        <div class="pills lib-filters" id="libFilters" role="toolbar" aria-label="Filtrar guiones"></div>
+      </header>
+      <main>
+        <div id="libBanner"></div>
+        <p class="section-title" id="libCount"></p>
+        <div id="libList"></div>
+      </main>
+      <button type="button" class="fab" data-action="new" aria-label="Nuevo guion">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+      </button>
+    </section>
+
+    <!-- ============ Editor ============ -->
+    <section id="view-editor" class="view" hidden>
+      <header class="topbar compact">
+        <div class="title-row">
+          <button type="button" class="back" data-action="back" aria-label="Volver a guiones">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg><span>Guiones</span>
+          </button>
+          <div class="head-actions">
+            <button type="button" class="icon-btn" data-action="pin" id="pinBtn" aria-label="Fijar arriba" aria-pressed="false">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4h6l-1 6 4 3v2H6v-2l4-3zM12 15v6"/></svg>
+            </button>
+            <button type="button" class="icon-btn" data-action="duplicate" aria-label="Duplicar guion">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="3"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></svg>
+            </button>
+            <button type="button" class="icon-btn danger" data-action="delete" aria-label="Borrar guion">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg>
+            </button>
+          </div>
+        </div>
+      </header>
+      <main class="editor-main">
+        <input id="edTitle" class="title-input" type="text" placeholder="Título del guion" autocomplete="off" aria-label="Título">
+        <p class="stats" id="edStats"></p>
+        <div class="tags-edit">
+          <div class="tag-chips" id="tagChips"></div>
+          <input id="tagInput" type="text" list="tagList" placeholder="+ Etiqueta" autocomplete="off" enterkeyhint="done" aria-label="Agregar etiqueta (cliente, red social o tema)">
+          <datalist id="tagList"></datalist>
+        </div>
+        <div class="md-bar" role="toolbar" aria-label="Insertar marcas">
+          <button type="button" data-md="pause" title="La lectura se detiene aquí">[PAUSA]</button>
+          <button type="button" data-md="breath" title="Recordatorio para respirar">[RESPIRA]</button>
+          <button type="button" data-md="em" title="Resalta el texto seleccionado"><b>Énfasis</b></button>
+          <button type="button" data-md="sec" title="Empieza una sección nueva"># Sección</button>
+        </div>
+        <textarea id="edBody" class="body-input" placeholder="Escribe o pega aquí tu guion.&#10;&#10;Deja una línea en blanco entre párrafos." aria-label="Texto del guion"></textarea>
+        <button type="button" class="btn paste" data-action="paste">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="4" width="14" height="17" rx="3"/><path d="M9 4V3h6v1M9 11h6M9 15h4"/></svg>
+          Pegar del portapapeles
+        </button>
+        <div class="card own-settings" id="ownSettings" hidden>
+          <p class="label">Ajustes propios</p>
+          <p class="own-text" id="ownText"></p>
+          <button type="button" class="link" data-action="reset-own">Usar los ajustes generales</button>
+        </div>
+        <div class="card hist" id="histCard" hidden>
+          <p class="label">Historial de lecturas</p>
+          <div id="histBody"></div>
+        </div>
+      </main>
+      <div class="read-bar">
+        <button type="button" class="btn primary read-go" data-action="read-current">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15l12-7.5z" fill="currentColor"/></svg>
+          <span>Leer guion</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- ============ Ajustes ============ -->
+    <section id="view-settings" class="view" hidden>
+      <header class="topbar">
+        <div class="title-row"><h1>Ajustes</h1></div>
+      </header>
+      <main>
+        <p class="section-title">Lectura · valores por defecto</p>
+        <div class="card" id="setForm">
+          <div class="slider"><div class="s-top"><label for="s-speed">Velocidad</label><output data-for="speed"></output></div><input id="s-speed" type="range" min="1" max="20" step="1" data-set="speed"></div>
+          <div class="slider"><div class="s-top"><label for="s-fontSize">Tamaño de letra</label><output data-for="fontSize"></output></div><input id="s-fontSize" type="range" min="22" max="96" step="2" data-set="fontSize"></div>
+          <div class="slider"><div class="s-top"><label for="s-lineHeight">Interlineado</label><output data-for="lineHeight"></output></div><input id="s-lineHeight" type="range" min="1.1" max="2.2" step="0.05" data-set="lineHeight"></div>
+          <div class="slider"><div class="s-top"><label for="s-margin">Márgenes</label><output data-for="margin"></output></div><input id="s-margin" type="range" min="0" max="120" step="4" data-set="margin"></div>
+          <div class="slider"><div class="s-top"><label for="s-guidePos">Altura de la línea guía</label><output data-for="guidePos"></output></div><input id="s-guidePos" type="range" min="12" max="60" step="1" data-set="guidePos"></div>
+          <div class="field-label">Alineación</div>
+          <div class="seg" role="radiogroup" aria-label="Alineación">
+            <label><input type="radio" name="align" value="left" data-set="align"><span>Izquierda</span></label>
+            <label><input type="radio" name="align" value="center" data-set="align"><span>Centro</span></label>
+          </div>
+          <div class="field-label">Avance del texto</div>
+          <div class="seg" role="radiogroup" aria-label="Avance del texto">
+            <label><input type="radio" name="mode" value="fijo" data-set="mode"><span>Velocidad fija</span></label>
+            <label><input type="radio" name="mode" value="voz" data-set="mode"><span>Sigue mi voz</span></label>
+          </div>
+          <p class="field-help" id="voiceInfo" style="margin:-2px 0 12px"></p>
+          <div class="field-label">Cuenta regresiva</div>
+          <div class="seg" role="radiogroup" aria-label="Cuenta regresiva">
+            <label><input type="radio" name="countdown" value="0" data-set="countdown"><span>No</span></label>
+            <label><input type="radio" name="countdown" value="3" data-set="countdown"><span>3 s</span></label>
+            <label><input type="radio" name="countdown" value="5" data-set="countdown"><span>5 s</span></label>
+          </div>
+        </div>
+        <div class="card">
+          <div class="slider"><div class="s-top"><label for="s-wpm">Ritmo para estimar la duración</label><output data-for="wpm"></output></div><input id="s-wpm" type="range" min="100" max="200" step="5" data-set="wpm"></div>
+          <p class="field-help">Se usa solo para calcular cuánto dura cada guion. Lo normal al hablar a cámara: 130 a 150 palabras por minuto.</p>
+        </div>
+
+        <p class="section-title">Enviar texto desde Safari</p>
+        <div class="card list-card">
+          <a class="row" href="bookmarklet.html">
+            <div class="grow"><div class="title">Marcador y atajo de iOS</div><div class="sub">Manda al teleprompter el texto de cualquier página o app</div></div>
+            <svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
+          </a>
+        </div>
+
+        <p class="section-title">Pantalla encendida</p>
+        <div class="card">
+          <p class="lead" id="wakeInfo"></p>
+        </div>
+
+        <p class="section-title">Teclado o pedal Bluetooth</p>
+        <div class="card">
+          <p class="lead">Conecta un teclado, un pasador de diapositivas o un pedal en <b>Ajustes del iPhone → Bluetooth</b>. Durante la lectura:</p>
+          <div class="keys">
+            <span><kbd>Espacio</kbd> <kbd>Av Pág</kbd></span><span>Pausa o sigue</span>
+            <span><kbd>↑</kbd> <kbd>↓</kbd></span><span>Más rápido / más lento</span>
+            <span><kbd>←</kbd> <kbd>→</kbd> <kbd>Re Pág</kbd></span><span>Retrocede o adelanta 3 líneas</span>
+            <span><kbd>Inicio</kbd></span><span>Vuelve al principio</span>
+            <span><kbd>R</kbd></span><span>Graba o detiene (con la cámara abierta)</span>
+            <span><kbd>Esc</kbd></span><span>Sale de la lectura</span>
+          </div>
+          <p class="field-help">Los botones de volumen del iPhone no sirven: iOS no se los entrega a las apps web.</p>
+        </div>
+
+        <p class="section-title">Marcas en el guion</p>
+        <div class="card">
+          <div class="keys">
+            <span><kbd># Sección</kbd></span><span>Título de sección en turquesa (no se lee)</span>
+            <span><kbd>**texto**</kbd></span><span>Énfasis en turquesa</span>
+            <span><kbd>[PAUSA]</kbd></span><span>La lectura se detiene; tocas para seguir</span>
+            <span><kbd>[PAUSA 3]</kbd></span><span>Espera 3 segundos y sigue sola</span>
+            <span><kbd>[RESPIRA]</kbd></span><span>Recordatorio para respirar</span>
+          </div>
+        </div>
+
+        <p class="section-title">Datos</p>
+        <div class="card">
+          <p class="lead">Tus guiones se guardan <b>solo en este dispositivo</b>. Si borras la app, se borran con ella: guarda un respaldo en Archivos o iCloud Drive de vez en cuando.</p>
+          <p class="lead" style="margin-top:8px">Último respaldo: <b id="lastBackup">Nunca</b></p>
+          <button type="button" class="btn primary" data-action="export">Exportar respaldo</button>
+          <button type="button" class="btn" data-action="restore">Restaurar desde un respaldo</button>
+          <button type="button" class="btn" data-action="import-files">Importar archivos .txt o .md</button>
+          <p class="field-help">Restaurar <b>agrega</b> los guiones que no tienes y actualiza los que cambiaron. No borra nada.</p>
+          <input type="file" id="fileBackup" accept=".json,application/json" hidden>
+          <input type="file" id="fileText" accept=".txt,.md,.markdown,text/plain,text/markdown" multiple hidden>
+        </div>
+        <div class="card">
+          <button type="button" class="btn danger" data-action="reset-settings" style="margin-top:0">Restablecer ajustes de lectura</button>
+        </div>
+        <p class="foot" id="version"></p>
+      </main>
+    </section>
+
+    <nav class="tabbar" id="tabbar" aria-label="Secciones">
+      <a class="tab" href="#/" data-tab="library">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 6h14M5 10h14M5 14h10M5 18h7"/></svg>Guiones
+      </a>
+      <a class="tab" href="#/ajustes" data-tab="settings">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/></svg>Ajustes
+      </a>
+    </nav>
+  </div>
+
+  <!-- ============ Pantalla de lectura ============ -->
+  <div id="reader" class="reader" hidden>
+    <video id="rCam" class="r-cam" playsinline muted autoplay hidden></video>
+    <div class="r-stage" id="rStage">
+      <div class="r-viewport" id="rViewport">
+        <div class="r-text" id="rText"></div>
+      </div>
+      <div class="r-shade" aria-hidden="true"></div>
+      <div class="r-fade-bottom" aria-hidden="true"></div>
+      <div class="r-guide" id="rGuide" aria-hidden="true"><i class="l"></i><i class="r"></i></div>
+    </div>
+    <div class="r-count" id="rCount" aria-live="assertive"></div>
+    <div class="r-hold" id="rHold" hidden></div>
+    <div class="r-end" id="rEnd" hidden>
+      <p class="label">Fin del guion</p>
+      <p class="r-end-time" id="rEndTime"></p>
+      <div class="r-end-actions">
+        <button type="button" class="btn inline" data-r="restart">Desde el inicio</button>
+        <button type="button" class="btn inline primary" data-r="close">Listo</button>
+      </div>
+    </div>
+    <div class="r-video" id="rVideo" hidden>
+      <p class="label">Video listo</p>
+      <video id="rVideoPrev" playsinline controls></video>
+      <p class="r-end-time" id="rVideoMeta"></p>
+      <div class="r-end-actions">
+        <button type="button" class="btn inline" data-r="discard">Descartar</button>
+        <button type="button" class="btn inline primary" data-r="save-video">Guardar o compartir</button>
+      </div>
+      <p class="r-video-tip">En el iPhone, elige <b>Guardar video</b> para mandarlo a Fotos.</p>
+    </div>
+
+    <div class="r-top r-ui">
+      <button type="button" class="r-btn" data-r="close" aria-label="Cerrar lectura">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+      </button>
+      <div class="r-title">
+        <span id="rTitle"></span>
+        <span class="mono" id="rRemain"></span>
+      </div>
+      <button type="button" class="r-btn" data-r="restart" aria-label="Volver al inicio">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.4-5.7M4 4v4h4"/></svg>
+      </button>
+      <button type="button" class="r-btn" data-r="camera" id="rCamBtn" aria-label="Cámara y grabación" aria-pressed="false">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="7" width="13" height="11" rx="3"/><path d="M16 11l5-3v9l-5-3"/></svg>
+      </button>
+      <button type="button" class="r-btn" data-r="voice" id="rVoiceBtn" aria-label="Sigue mi voz" aria-pressed="false">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>
+      </button>
+      <button type="button" class="r-btn" data-r="panel" aria-label="Más ajustes" aria-expanded="false">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg>
+      </button>
+    </div>
+    <div class="r-voice" id="rVoice" hidden><i></i><span id="rVoiceText"></span></div>
+    <div class="r-recbadge" id="rRecBadge" hidden><i></i><span class="mono" id="rRecTime">0:00</span></div>
+
+    <div class="r-panel r-ui" id="rPanel" hidden>
+      <div class="slider"><div class="s-top"><label for="r-lineHeight">Interlineado</label><output data-rfor="lineHeight"></output></div><input id="r-lineHeight" type="range" min="1.1" max="2.2" step="0.05" data-rset="lineHeight"></div>
+      <div class="slider"><div class="s-top"><label for="r-margin">Márgenes</label><output data-rfor="margin"></output></div><input id="r-margin" type="range" min="0" max="120" step="4" data-rset="margin"></div>
+      <div class="slider" id="rGuideRow"><div class="s-top"><label for="r-guidePos">Línea guía</label><output data-rfor="guidePos"></output></div><input id="r-guidePos" type="range" min="12" max="60" step="1" data-rset="guidePos"></div>
+      <div class="field-label">Espejo</div>
+      <div class="seg" role="radiogroup" aria-label="Espejo">
+        <label><input type="radio" name="r-mirror" value="none" data-rgen="mirror"><span>No</span></label>
+        <label><input type="radio" name="r-mirror" value="h" data-rgen="mirror"><span>↔</span></label>
+        <label><input type="radio" name="r-mirror" value="v" data-rgen="mirror"><span>↕</span></label>
+        <label><input type="radio" name="r-mirror" value="hv" data-rgen="mirror"><span>Ambos</span></label>
+      </div>
+      <label class="switch-row"><span><b>Texto arriba, junto a la cámara</b><small>Para mirar casi al lente con la cámara frontal</small></span><input type="checkbox" data-rgen="topMode"></label>
+      <label class="switch-row"><span><b>Detenerse en [PAUSA]</b><small>[PAUSA 3] espera 3 s y sigue sola</small></span><input type="checkbox" data-rgen="stopAtPause"></label>
+      <div id="rCamOpts" hidden>
+        <div class="field-label">Cámara</div>
+        <div class="seg" role="radiogroup" aria-label="Cámara">
+          <label><input type="radio" name="r-facing" value="user" data-rgen="facing"><span>Frontal</span></label>
+          <label><input type="radio" name="r-facing" value="environment" data-rgen="facing"><span>Trasera</span></label>
+        </div>
+        <div class="slider"><div class="s-top"><label for="r-camDim">Oscurecer video tras el texto</label><output data-gfor="camDim"></output></div><input id="r-camDim" type="range" min="0" max="80" step="5" data-rgen="camDim"></div>
+      </div>
+    </div>
+
+    <div class="r-bottom r-ui">
+      <div class="r-group">
+        <button type="button" class="r-btn" data-r="slower" aria-label="Más lento"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/></svg></button>
+        <div class="r-val"><span class="mono">VEL</span><b id="rSpeed"></b></div>
+        <button type="button" class="r-btn" data-r="faster" aria-label="Más rápido"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
+      </div>
+      <button type="button" class="r-play" data-r="toggle" id="rPlay" aria-label="Reproducir">
+        <svg class="i-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15l12-7.5z" fill="currentColor"/></svg>
+        <svg class="i-pause" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14M16 5v14"/></svg>
+      </button>
+      <button type="button" class="r-rec" data-r="rec" id="rRec" aria-label="Grabar" hidden><i></i></button>
+      <div class="r-group">
+        <button type="button" class="r-btn" data-r="smaller" aria-label="Letra más pequeña"><span class="aa sm">A</span></button>
+        <div class="r-val"><span class="mono">LETRA</span><b id="rFont"></b></div>
+        <button type="button" class="r-btn" data-r="bigger" aria-label="Letra más grande"><span class="aa">A</span></button>
+      </div>
+    </div>
+    <div class="r-progress" aria-hidden="true"><i id="rProgress"></i></div>
+    <div class="r-hint" id="rHint" hidden></div>
+  </div>
+
+  <!-- ============ Importar texto (portapapeles) ============ -->
+  <dialog class="sheet" id="importSheet" aria-labelledby="importTitle">
+    <form method="dialog" class="sheet-form">
+      <div class="sheet-head">
+        <button type="button" class="link" data-imp="cancel">Cancelar</button>
+        <h2 id="importTitle">Guion nuevo</h2>
+        <button type="button" class="link strong" data-imp="create">Crear</button>
+      </div>
+      <div class="sheet-body">
+        <button type="button" class="btn primary paste-big" data-imp="paste">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="4" width="14" height="17" rx="3"/><path d="M9 4V3h6v1M9 11h6M9 15h4"/></svg>
+          Pegar texto copiado
+        </button>
+        <div class="field" style="margin-top:16px">
+          <label for="impTitle">Título</label>
+          <input id="impTitle" type="text" autocomplete="off" placeholder="Se toma de la primera línea">
+        </div>
+        <div class="field">
+          <label for="impBody">Texto</label>
+          <textarea id="impBody" rows="8" placeholder="Toca “Pegar texto copiado”, o mantén presionado aquí y elige Pegar."></textarea>
+          <p class="field-help" id="impInfo"></p>
+        </div>
+        <button type="button" class="btn" data-imp="create-read">
+          Crear y leer ahora
+        </button>
+      </div>
+    </form>
+  </dialog>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <script src="app.js"></script>
+</body>
+</html>

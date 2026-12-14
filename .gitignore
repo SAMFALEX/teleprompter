@@ -1,0 +1,4 @@
+# Herramientas locales: no se publican
+*.ps1
+*.py
+__pycache__/

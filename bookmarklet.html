@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Enviar texto al Teleprompter</title>
+  <meta name="theme-color" content="#0d0d0d">
+  <meta name="format-detection" content="telephone=no">
+  <link rel="apple-touch-icon" href="icons/icon-180.png">
+  <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+  <link rel="stylesheet" href="styles.css">
+  <style>
+    .steps { margin: 0; padding: 0; list-style: none; counter-reset: s; }
+    .steps li { position: relative; padding: 12px 0 12px 42px; border-bottom: 1px solid var(--border); line-height: 1.45; color: var(--text-2); font-size: 15px; }
+    .steps li:last-child { border-bottom: 0; }
+    .steps li::before {
+      counter-increment: s; content: counter(s); position: absolute; left: 0; top: 11px;
+      width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center;
+      background: var(--surface-2); border: 1px solid var(--border); color: var(--accent);
+      font: 600 13px var(--font-mono);
+    }
+    .steps b { color: var(--text); font-weight: 650; }
+    .code-box {
+      font: 12px/1.4 var(--font-mono); color: var(--text-3); background: var(--surface-2); border: 1px solid var(--border);
+      border-radius: var(--radius-sm); padding: 10px 12px; margin-top: 12px; max-height: 64px; overflow: hidden; word-break: break-all;
+    }
+    .bm-link {
+      display: inline-flex; align-items: center; gap: 8px; margin-top: 12px; padding: 10px 18px; border-radius: var(--pill);
+      background: var(--accent); color: var(--on-accent); font-weight: 700; text-decoration: none; cursor: grab;
+    }
+    .note { font-size: 13.5px; color: var(--text-3); line-height: 1.45; margin: 12px 0 0; }
+    .note b { color: var(--text-2); }
+    .try { color: var(--text); font-size: 16px; line-height: 1.55; margin: 12px 0 0; padding: 14px; border-radius: var(--radius-sm); border: 1px dashed var(--accent-line); }
+    .lead + .lead { margin-top: 10px; }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header class="topbar">
+      <div class="title-row">
+        <a class="back" href="./#/ajustes" aria-label="Volver al Teleprompter">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg><span>Teleprompter</span>
+        </a>
+      </div>
+      <h1 style="margin-top:6px">Enviar texto</h1>
+    </header>
+    <main>
+      <section class="card">
+        <p class="lead">Manda al teleprompter cualquier texto que veas en Safari, Notas, Mail o un PDF. Hay dos maneras: un <b>marcador de Safari</b> y un <b>atajo de iOS</b> en el menú Compartir.</p>
+        <p class="lead">En el iPhone, un enlace no puede abrir directamente la app instalada. Por eso el texto <b>viaja por el portapapeles</b>: lo copias, abres Teleprompter y tocas <b>Pegar</b>. Así no sale de tu teléfono.</p>
+      </section>
+
+      <p class="section-title">1 · Marcador “→ Teleprompter”</p>
+      <section class="card">
+        <ol class="steps">
+          <li>Toca <b>Copiar código del marcador</b> (abajo).</li>
+          <li>En Safari, en cualquier página, toca <b>Compartir → Agregar marcador</b>. Llámalo <b>→ Teleprompter</b> y guárdalo en <b>Favoritos</b>.</li>
+          <li>Abre <b>Marcadores</b> (el ícono del libro) → <b>Editar</b> → toca el marcador nuevo.</li>
+          <li>Borra la dirección, mantén presionado, elige <b>Pegar</b> y toca <b>OK</b>.</li>
+          <li>Para usarlo: en cualquier página, <b>selecciona el texto</b> (o nada, para tomar el artículo entero), abre Marcadores y toca <b>→ Teleprompter</b>.</li>
+        </ol>
+        <button type="button" class="btn primary" id="copyBm">Copiar código del marcador</button>
+        <div class="code-box" id="bmCode" aria-label="Código del marcador"></div>
+        <p class="note"><b>En la PC:</b> arrastra este botón a la barra de favoritos →
+          <a class="bm-link" id="bmLink" href="#" title="Arrástralo a la barra de favoritos">→ Teleprompter</a></p>
+      </section>
+
+      <p class="section-title">Pruébalo aquí</p>
+      <section class="card">
+        <p class="lead">Selecciona parte de este texto y toca <b>Probar</b>. Aparece el mismo panel que verás en otras páginas.</p>
+        <p class="try">Hola a todos. En este video les voy a contar tres cosas que aprendí este año grabando contenido desde el teléfono. La primera: una buena luz vale más que una cámara cara.</p>
+        <button type="button" class="btn" id="tryBm">Probar</button>
+      </section>
+
+      <p class="section-title">2 · Atajo de iOS “Enviar a Teleprompter”</p>
+      <section class="card">
+        <p class="lead">Sirve desde cualquier app que tenga <b>Compartir</b>: Notas, Mail, Archivos, PDF y también Safari con texto seleccionado.</p>
+        <ol class="steps" style="margin-top:8px">
+          <li>Abre la app <b>Atajos</b> → toca <b>+</b> y ponle de nombre <b>Enviar a Teleprompter</b>.</li>
+          <li>Toca <b>ⓘ</b> (o el nombre, arriba) → activa <b>Mostrar en hoja para compartir</b>. En “Tipos”, deja solo <b>Texto</b>.</li>
+          <li>Agrega la acción <b>Copiar al portapapeles</b>. Debe decir: Copiar <b>Entrada del atajo</b>.</li>
+          <li>Agrega la acción <b>Mostrar notificación</b> con el texto: <b>Copiado. Abre Teleprompter y toca Pegar</b>.</li>
+          <li>Listo. Selecciona un texto en cualquier app → <b>Compartir</b> → <b>Enviar a Teleprompter</b>. Luego abre la app y toca <b>Pegar</b>.</li>
+        </ol>
+        <p class="note"><b>Consejo:</b> en el atajo puedes cambiar “Mostrar notificación” por <b>Abrir app</b>, si tu iPhone muestra Teleprompter en la lista de apps.</p>
+      </section>
+
+      <p class="section-title">3 · En la app</p>
+      <section class="card">
+        <p class="lead">En <b>Guiones</b>, toca el botón <b>Pegar</b> (arriba a la derecha). El texto se limpia solo: quita enlaces, menús y espacios dobles. Revisas el título y tocas <b>Crear guion</b>.</p>
+      </section>
+      <p class="foot">Teleprompter · el texto nunca sale de tu dispositivo</p>
+    </main>
+  </div>
+
+  <script>
+  'use strict';
+  /* Código del marcador. Corre dentro de la página que estás viendo, así que va autocontenido y sin comentarios.
+     Toma la selección (o el artículo), intenta copiarla y muestra un panel con un botón para copiar con un toque. */
+  function tpBookmarklet(APP) {
+    var d = document, old = d.getElementById('tp-bm-host');
+    if (old) old.remove();
+    var sel = String(window.getSelection ? getSelection() : '').trim(), fromSel = !!sel, txt = sel;
+    if (!txt) {
+      var el = d.querySelector('article') || d.querySelector('main') || d.querySelector('[role=main]') || d.body;
+      txt = (el.innerText || '').trim();
+      if (d.title) txt = d.title.trim() + '\n\n' + txt;
+    }
+    txt = txt.slice(0, 60000);
+    var words = (txt.match(/\S+/g) || []).length;
+    function copy() {
+      var ok = false;
+      try {
+        var ta = d.createElement('textarea');
+        ta.value = txt; ta.setAttribute('readonly', '');
+        ta.style.cssText = 'position:fixed;top:0;left:0;opacity:0;font-size:16px;';
+        d.body.appendChild(ta); ta.focus(); ta.select(); ta.setSelectionRange(0, txt.length);
+        ok = d.execCommand('copy'); ta.remove();
+      } catch (e) {}
+      try { if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(txt).catch(function () {}); } catch (e) {}
+      return ok;
+    }
+    var host = d.createElement('div');
+    host.id = 'tp-bm-host';
+    host.style.cssText = 'position:fixed;left:0;right:0;bottom:0;z-index:2147483647;';
+    var root = host.attachShadow ? host.attachShadow({ mode: 'open' }) : host;
+    var esc = function (s) { return s.replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
+    root.innerHTML = '<style>' +
+      '.p{box-sizing:border-box;margin:0 auto 12px;width:calc(100% - 24px);max-width:440px;padding:16px;border-radius:22px;background:#151515;color:#fff;border:1px solid rgba(255,255,255,.12);box-shadow:0 18px 50px rgba(0,0,0,.6);font:15px/1.4 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;text-align:left}' +
+      '.h{display:flex;align-items:center;justify-content:space-between;gap:8px;font-weight:800;font-size:17px;letter-spacing:-.02em}' +
+      '.h i{display:inline-block;width:8px;height:8px;border-radius:2px;background:#2ed3c6;margin-right:8px;vertical-align:middle}' +
+      '.x{background:#1c1c1c;border:1px solid #2e2e2e;color:#fff;width:32px;height:32px;border-radius:50%;font-size:16px;line-height:1;cursor:pointer}' +
+      '.m{font:11px ui-monospace,Menlo,monospace;letter-spacing:.08em;text-transform:uppercase;color:#a8a8a8;margin-top:8px}' +
+      '.v{color:#a8a8a8;font-size:14px;margin-top:8px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}' +
+      '.b{display:block;width:100%;margin-top:12px;padding:13px;border:0;border-radius:999px;background:#2ed3c6;color:#0d0d0d;font:700 16px -apple-system,BlinkMacSystemFont,sans-serif;cursor:pointer}' +
+      '.ok{margin-top:12px;padding:12px;border-radius:14px;background:rgba(46,211,198,.12);border:1px solid rgba(46,211,198,.3);font-size:14px}' +
+      '.ok b{color:#2ed3c6}.l{display:inline-block;margin-top:8px;color:#2ed3c6;font-weight:650;text-decoration:none;font-size:14px}' +
+      '</style><div class="p" role="dialog" aria-label="Enviar al Teleprompter">' +
+      '<div class="h"><span><i></i>Teleprompter</span><button class="x" aria-label="Cerrar">✕</button></div>' +
+      '<div class="m">' + words + ' palabras · ' + (fromSel ? 'texto seleccionado' : 'página completa') + '</div>' +
+      '<div class="v">' + esc(txt.slice(0, 220)) + '</div>' +
+      '<button class="b">Copiar texto</button><div class="r"></div></div>';
+    d.body.appendChild(host);
+    var q = function (s) { return root.querySelector(s); };
+    q('.x').onclick = function () { host.remove(); };
+    function done() {
+      q('.b').textContent = 'Copiar otra vez';
+      q('.r').innerHTML = '<div class="ok"><b>Copiado.</b> Abre la app <b>Teleprompter</b> y toca <b>Pegar</b>.<br>' +
+        '<a class="l" href="' + APP + '#importar" target="_blank" rel="noopener">o ábrelo aquí en Safari →</a></div>';
+    }
+    q('.b').onclick = function () { copy(); done(); };
+    if (!words) { q('.b').disabled = true; q('.b').textContent = 'No encontré texto en esta página'; }
+  }
+
+  const APP = new URL('./', location.href).href;
+  const code = 'javascript:' + encodeURIComponent('(' + tpBookmarklet.toString() + ')(' + JSON.stringify(APP) + ');void 0');
+  document.getElementById('bmCode').textContent = code;
+  document.getElementById('bmLink').href = code;
+  document.getElementById('bmLink').addEventListener('click', e => { e.preventDefault(); alert('Arrastra este botón a tu barra de favoritos. En el iPhone usa “Copiar código del marcador”.'); });
+
+  document.getElementById('copyBm').addEventListener('click', async e => {
+    const b = e.currentTarget;
+    let ok = false;
+    try { await navigator.clipboard.writeText(code); ok = true; } catch {}
+    if (!ok) {
+      const ta = Object.assign(document.createElement('textarea'), { value: code });
+      ta.style.cssText = 'position:fixed;opacity:0;font-size:16px';
+      document.body.appendChild(ta); ta.select(); ta.setSelectionRange(0, code.length);
+      try { ok = document.execCommand('copy'); } catch {}
+      ta.remove();
+    }
+    b.textContent = ok ? 'Código copiado ✓ · sigue el paso 2' : 'No se pudo copiar: mantén presionado el código de abajo';
+  });
+
+  // En el teléfono, tocar "Probar" puede borrar la selección: se recuerda la última selección hecha en el texto de prueba.
+  let lastSel = '';
+  document.addEventListener('selectionchange', () => {
+    const s = String(getSelection()).trim();
+    if (s && document.querySelector('.try').contains(getSelection().anchorNode)) lastSel = s;
+  });
+  document.getElementById('tryBm').addEventListener('click', () => {
+    if (!String(getSelection()).trim() && lastSel) {
+      const r = document.createRange(), p = document.querySelector('.try'), i = p.textContent.indexOf(lastSel);
+      if (i >= 0) { r.setStart(p.firstChild, i); r.setEnd(p.firstChild, i + lastSel.length); getSelection().removeAllRanges(); getSelection().addRange(r); }
+    }
+    tpBookmarklet(APP);
+    lastSel = '';
+  });
+  </script>
+</body>
+</html>
